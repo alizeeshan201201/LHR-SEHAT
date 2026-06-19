@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disease Predictor Developer Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 30, 49, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --code-bg: #111827;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Decorative glowing blobs in the background */
+        .glowing-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--primary) 0%, rgba(99, 102, 241, 0) 70%);
+            top: -100px;
+            left: -100px;
+        }
+
+        .blob-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #3b82f6 0%, rgba(59, 130, 246, 0) 70%);
+            bottom: -150px;
+            right: -100px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Header design */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-section i {
+            font-size: 2.25rem;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .logo-section h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .metadata-pill {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #c7d2fe;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Layout grids */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        .card-title i {
+            color: var(--primary);
+        }
+
+        /* Symptom Selectors styling */
+        .search-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .search-input {
+            width: 100%;
+            background: #111827;
+            border: 1px solid var(--card-border);
+            border-radius: 0.75rem;
+            padding: 1rem 1rem 1rem 2.75rem;
+            color: #fff;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+
+        .suggestions-box {
+            position: absolute;
+            top: 105%;
+            left: 0;
+            right: 0;
+            background: #1f2937;
+            border: 1px solid var(--card-border);
+            border-radius: 0.75rem;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: none;
+        }
+
+        .suggestion-item {
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .suggestion-item:hover {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .selected-badge {
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            color: var(--text-secondary);
+        }
+
+        /* Selected symptoms list */
+        .selected-symptoms-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            min-height: 40px;
+            padding: 0.75rem;
+            background: rgba(17, 24, 39, 0.5);
+            border: 1px dashed var(--card-border);
+            border-radius: 0.75rem;
+        }
+
+        .symptom-tag {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(79, 70, 229, 0.2) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #e0e7ff;
+            padding: 0.5rem 0.875rem;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .symptom-tag i {
+            cursor: pointer;
+            color: #a5b4fc;
+            transition: var(--transition);
+        }
+
+        .symptom-tag i:hover {
+            color: var(--accent-rose);
+            transform: scale(1.2);
+        }
+
+        .placeholder-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Preset Symptoms grid */
+        .presets-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 2rem;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 0.6rem 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preset-btn:hover {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .preset-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        /* Action Buttons */
+        .action-container {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            flex: 0 0 auto;
+            width: 60px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Prediction results elements */
+        .results-empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 300px;
+            color: var(--text-secondary);
+        }
+
+        .results-empty i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .emergency-alert {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        .emergency-alert i {
+            color: var(--accent-rose);
+            font-size: 1.5rem;
+            margin-top: 0.1rem;
+        }
+
+        .emergency-title {
+            color: #fda4af;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .emergency-text {
+            color: #ffe4e6;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .emergency-red-flags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.75rem;
+        }
+
+        .red-flag-badge {
+            background: rgba(244, 63, 94, 0.2);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            color: #ffb3c1;
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .prediction-item {
+            margin-bottom: 1.25rem;
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.4rem;
+            font-size: 0.95rem;
+        }
+
+        .condition-name {
+            font-weight: 600;
+            color: #fff;
+            text-transform: capitalize;
+        }
+
+        .confidence-val {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .progress-bar-bg {
+            background: rgba(255,255,255,0.05);
+            height: 10px;
+            border-radius: 9999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--primary) 0%, #818cf8 100%);
+            height: 100%;
+            border-radius: 9999px;
+            width: 0;
+            transition: width 0.8s cubic-bezier(0.1, 0.7, 0.1, 1);
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            color: #fde047;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .warning-box i {
+            color: var(--accent-amber);
+            font-size: 1.2rem;
+        }
+
+        .disclaimer-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 1.25rem;
+            font-style: italic;
+        }
+
+        /* Match indicators */
+        .symptoms-comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .comp-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .comp-title.matched i { color: var(--accent-emerald); }
+        .comp-title.unknown i { color: var(--text-secondary); }
+
+        .comp-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .comp-badge {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            text-transform: capitalize;
+        }
+
+        .comp-badge.matched {
+            background: rgba(16, 185, 129, 0.1);
+            color: #a7f3d0;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .comp-badge.unknown {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+        }
+
+        /* Developer Tab Inspector (JSON view) */
+        .developer-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--card-border);
+            margin-bottom: 1rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 0.75rem 1.25rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary);
+        }
+
+        .code-container {
+            position: relative;
+            background: var(--code-bg);
+            border-radius: 0.75rem;
+            border: 1px solid var(--card-border);
+            padding: 1rem;
+            overflow: hidden;
+            height: 380px;
+        }
+
+        .code-title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .code-block {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #e5e7eb;
+            overflow-y: auto;
+            height: 320px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.5;
+        }
+
+        /* Spinner */
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
+        }
+
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glowing-blob blob-1"></div>
+    <div class="glowing-blob blob-2"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <i class="fa-solid fa-virus-covid"></i>
+                <div>
+                    <h1>Disease Predictor</h1>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">AI Diagnostic API Developer Portal</p>
+                </div>
+            </div>
+            <div class="metadata-pill" id="model-metadata-pill">
+                <i class="fa-solid fa-microchip"></i>
+                <span id="model-ver-text">Loading Model...</span>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            
+            <!-- Left Side: Interactive Input -->
+            <div class="glass-card">
+                <h2 class="card-title">
+                    <i class="fa-solid fa-stethoscope"></i> Symptom Inputs
+                </h2>
+                
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
+                    Select one or more symptoms using the autocomplete search or the popular preset buttons below. Synonyms will be automatically resolved.
+                </p>
+
+                <!-- Search box -->
+                <div class="search-container">
+                    <div class="search-input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="symptom-search" class="search-input" placeholder="Search symptom (e.g. fever, headache, chest pain)..." autocomplete="off">
+                    </div>
+                    <div class="suggestions-box" id="suggestions-box"></div>
+                </div>
+
+                <!-- Selected Symptoms Tags -->
+                <div class="selected-symptoms-container" id="selected-tags">
+                    <div class="placeholder-text">No symptoms selected yet</div>
+                </div>
+
+                <!-- Presets -->
+                <h3 class="presets-title">Popular Presets</h3>
+                <div class="presets-grid" id="presets-container">
+                    <button class="preset-btn" data-symptom="fever">Fever</button>
+                    <button class="preset-btn" data-symptom="cough">Cough</button>
+                    <button class="preset-btn" data-symptom="headache">Headache</button>
+                    <button class="preset-btn" data-symptom="chest_pain">Chest Pain 🚨</button>
+                    <button class="preset-btn" data-symptom="difficulty_breathing">Short Breath 🚨</button>
+                    <button class="preset-btn" data-symptom="nausea">Nausea</button>
+                    <button class="preset-btn" data-symptom="fatigue">Fatigue</button>
+                    <button class="preset-btn" data-symptom="skin_rash">Skin Rash</button>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="action-container">
+                    <button class="btn btn-secondary" id="clear-btn" title="Clear All">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <button class="btn btn-primary" id="predict-btn" disabled>
+                        <i class="fa-solid fa-bolt"></i> Run Prediction (Top 3)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Side: API Response and Visualizer -->
+            <div>
+                <!-- Top-Right: Visualized Result -->
+                <div class="glass-card">
+                    <h2 class="card-title">
+                        <i class="fa-solid fa-chart-bar"></i> Prediction Output
+                    </h2>
+                    
+                    <div class="results-empty" id="results-placeholder">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                        <p>Configure symptoms and run prediction to view condition mapping probabilities.</p>
+                    </div>
+
+                    <div id="results-content" style="display: none;">
+                        <!-- Emergency alert (hidden by default) -->
+                        <div class="emergency-alert" id="emergency-box" style="display: none;">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <div>
+                                <div class="emergency-title">Medical Alert: Emergency Flagged</div>
+                                <div class="emergency-text" id="emergency-message"></div>
+                                <div class="emergency-red-flags" id="emergency-flags-badges"></div>
+                            </div>
+                        </div>
+
+                        <!-- Probability bars -->
+                        <div id="predictions-bars-list"></div>
+
+                        <!-- Warnings & Disclaimer -->
+                        <div class="warning-box" id="warning-box" style="display: none;">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span id="warning-text"></span>
+                        </div>
+
+                        <div class="disclaimer-box" id="disclaimer-text"></div>
+
+                        <!-- Matched/Unknown comparison lists -->
+                        <div class="symptoms-comparison-grid">
+                            <div>
+                                <div class="comp-title matched">
+                                    <i class="fa-solid fa-circle-check"></i> Matched Symptoms
+                                </div>
+                                <div class="comp-list" id="matched-symptoms-list"></div>
+                            </div>
+                            <div>
+                                <div class="comp-title unknown">
+                                    <i class="fa-solid fa-circle-question"></i> Unknown (Filtered)
+                                </div>
+                                <div class="comp-list" id="unknown-symptoms-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom-Right: JSON developer payload inspector -->
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <div class="developer-tabs">
+                        <button class="tab-btn active" id="tab-req-btn">Request JSON</button>
+                        <button class="tab-btn" id="tab-res-btn">Response JSON</button>
+                        <button class="tab-btn" id="tab-curl-btn">cURL Command</button>
+                    </div>
+
+                    <!-- Code block viewer -->
+                    <div class="code-container">
+                        <div class="code-title-bar">
+                            <span id="code-lang-label">JSON - POST /predict</span>
+                            <span id="code-bytes-label">0 bytes</span>
+                        </div>
+                        <div class="code-block" id="code-block-content">{ "symptoms": [] }</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Main Application State
+        let supportedSymptoms = [];
+        let selectedSymptoms = new Set();
+        let activeTab = 'request'; // request | response | curl
+        let lastResponseJson = null;
+
+        // Cache DOM Elements
+        const symptomSearchInput = document.getElementById('symptom-search');
+        const suggestionsBox = document.getElementById('suggestions-box');
+        const selectedTagsContainer = document.getElementById('selected-tags');
+        const presetsContainer = document.getElementById('presets-container');
+        const predictBtn = document.getElementById('predict-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const resultsPlaceholder = document.getElementById('results-placeholder');
+        const resultsContent = document.getElementById('results-content');
+        
+        const emergencyBox = document.getElementById('emergency-box');
+        const emergencyMessage = document.getElementById('emergency-message');
+        const emergencyFlagsBadges = document.getElementById('emergency-flags-badges');
+        const predictionsBarsList = document.getElementById('predictions-bars-list');
+        const warningBox = document.getElementById('warning-box');
+        const warningText = document.getElementById('warning-text');
+        const disclaimerText = document.getElementById('disclaimer-text');
+        const matchedSymptomsList = document.getElementById('matched-symptoms-list');
+        const unknownSymptomsList = document.getElementById('unknown-symptoms-list');
+
+        const tabReqBtn = document.getElementById('tab-req-btn');
+        const tabResBtn = document.getElementById('tab-res-btn');
+        const tabCurlBtn = document.getElementById('tab-curl-btn');
+        const codeLangLabel = document.getElementById('code-lang-label');
+        const codeBytesLabel = document.getElementById('code-bytes-label');
+        const codeBlockContent = document.getElementById('code-block-content');
+        const modelVerText = document.getElementById('model-ver-text');
+
+        // Fetch Metadata & Supported Symptoms on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Fetch Symptoms list
+                const symptomsRes = await fetch('/symptoms');
+                if (symptomsRes.ok) {
+                    const data = await symptomsRes.json();
+                    supportedSymptoms = data.symptoms || [];
+                }
+
+                // Fetch Model Metadata
+                const metaRes = await fetch('/metadata');
+                if (metaRes.ok) {
+                    const metaData = await metaRes.json();
+                    if (metaData.kaggle_dataset) {
+                        modelVerText.textContent = `Mode: ${metaData.mode || 'binary'} (Features: ${metaData.num_features})`;
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to load initial metadata: ", err);
+                modelVerText.textContent = "Offline Mode";
+            }
+        });
+
+        // Search Autocomplete Suggestion Logic
+        symptomSearchInput.addEventListener('input', () => {
+            const query = symptomSearchInput.value.trim().toLowerCase().replace(/[\s-]/g, '_');
+            if (!query) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
+
+            // Filter supported symptoms
+            const matches = supportedSymptoms.filter(sym => 
+                sym.toLowerCase().includes(query) && !selectedSymptoms.has(sym)
+            ).slice(0, 8); // Top 8 suggestions
+
+            if (matches.length === 0) {
+                suggestionsBox.innerHTML = `<div class="suggestion-item" style="color: var(--text-secondary); cursor: default;">No matching symptoms found</div>`;
+            } else {
+                suggestionsBox.innerHTML = matches.map(match => {
+                    // Display nicer label with spaces instead of underscores
+                    const prettyMatch = match.replace(/_/g, ' ');
+                    return `<div class="suggestion-item" data-val="${match}">
+                        <span>${prettyMatch}</span>
+                        <span class="selected-badge">Add</span>
+                    </div>`;
+                }).join('');
+            }
+            suggestionsBox.style.display = 'block';
+        });
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!symptomSearchInput.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                suggestionsBox.style.display = 'none';
+            }
+        });
+
+        // Click on suggestion
+        suggestionsBox.addEventListener('click', (e) => {
+            const item = e.target.closest('.suggestion-item');
+            if (item && item.dataset.val) {
+                addSymptom(item.dataset.val);
+                symptomSearchInput.value = '';
+                suggestionsBox.style.display = 'none';
+            }
+        });
+
+        // Click on preset buttons
+        presetsContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('.preset-btn');
+            if (btn) {
+                const sym = btn.dataset.symptom;
+                if (selectedSymptoms.has(sym)) {
+                    removeSymptom(sym);
+                } else {
+                    addSymptom(sym);
+                }
+            }
+        });
+
+        // Clear all selected symptoms
+        clearBtn.addEventListener('click', () => {
+            selectedSymptoms.clear();
+            updateUI();
+            resetPredictions();
+        });
+
+        // Add a symptom to the list
+        function addSymptom(symptom) {
+            if (!symptom) return;
+            selectedSymptoms.add(symptom.toLowerCase().trim().replace(/[\s-]/g, '_'));
+            updateUI();
+            updateDeveloperInspector();
+        }
+
+        // Remove a symptom from the list
+        function removeSymptom(symptom) {
+            selectedSymptoms.delete(symptom);
+            updateUI();
+            updateDeveloperInspector();
+        }
+
+        // Update the visual selection state in UI
+        function updateUI() {
+            // Update tag pills
+            if (selectedSymptoms.size === 0) {
+                selectedTagsContainer.innerHTML = `<div class="placeholder-text">No symptoms selected yet</div>`;
+                predictBtn.disabled = true;
+            } else {
+                selectedTagsContainer.innerHTML = Array.from(selectedSymptoms).map(sym => {
+                    const pretty = sym.replace(/_/g, ' ');
+                    return `<div class="symptom-tag">
+                        <span>${pretty}</span>
+                        <i class="fa-solid fa-circle-xmark" onclick="event.stopPropagation(); removeSymptomDirect('${sym}')"></i>
+                    </div>`;
+                }).join('');
+                predictBtn.disabled = false;
+            }
+
+            // Sync preset active states
+            const presetButtons = presetsContainer.querySelectorAll('.preset-btn');
+            presetButtons.forEach(btn => {
+                const sym = btn.dataset.symptom;
+                if (selectedSymptoms.has(sym)) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Helper global hook to remove symptom from HTML onclick
+        window.removeSymptomDirect = function(sym) {
+            removeSymptom(sym);
+        };
+
+        function resetPredictions() {
+            resultsPlaceholder.style.display = 'flex';
+            resultsContent.style.display = 'none';
+            lastResponseJson = null;
+            if (activeTab === 'response') {
+                switchTab('request');
+            }
+            updateDeveloperInspector();
+        }
+
+        // Run Prediction API Request
+        predictBtn.addEventListener('click', async () => {
+            if (selectedSymptoms.size === 0) return;
+
+            // Loading state
+            predictBtn.disabled = true;
+            predictBtn.innerHTML = `<i class="fa-solid fa-spinner spinner"></i> Processing...`;
+
+            const requestBody = {
+                symptoms: Array.from(selectedSymptoms),
+                top_k: 3
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const data = await response.json();
+                lastResponseJson = data;
+
+                // Stop loading
+                predictBtn.disabled = false;
+                predictBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Run Prediction (Top 3)`;
+
+                renderResults(data);
+
+                // Switch developer tab to response view automatically
+                switchTab('response');
+
+            } catch (err) {
+                console.error(err);
+                alert("API connection failed. Make sure Flask app is running.");
+                predictBtn.disabled = false;
+                predictBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Run Prediction (Top 3)`;
+            }
+        });
+
+        // Render Prediction Result from JSON response
+        function renderResults(data) {
+            resultsPlaceholder.style.display = 'none';
+            resultsContent.style.display = 'block';
+
+            // 1. Handle emergency red flag response
+            if (data.emergency) {
+                emergencyBox.style.display = 'flex';
+                emergencyMessage.textContent = data.message;
+                emergencyFlagsBadges.innerHTML = (data.matched_red_flags || []).map(flag => 
+                    `<span class="red-flag-badge">${flag.replace(/_/g, ' ')}</span>`
+                ).join('');
+                predictionsBarsList.innerHTML = '';
+                warningBox.style.display = 'none';
+                disclaimerText.textContent = data.disclaimer || "Please consult a qualified doctor.";
+                
+                // Clear matched/unknown list
+                matchedSymptomsList.innerHTML = '';
+                unknownSymptomsList.innerHTML = '';
+                return;
+            }
+
+            // Normal Prediction View
+            emergencyBox.style.display = 'none';
+
+            // 2. Probability Progress Bars
+            if (data.predictions && data.predictions.length > 0) {
+                predictionsBarsList.innerHTML = data.predictions.map(pred => {
+                    const percentage = pred.confidence_percent;
+                    return `<div class="prediction-item">
+                        <div class="prediction-header">
+                            <span class="condition-name">${pred.condition.replace(/_/g, ' ')}</span>
+                            <span class="confidence-val">${percentage}%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>`;
+                }).join('');
+            } else {
+                predictionsBarsList.innerHTML = `<div style="text-align: center; padding: 2rem 0; color: var(--text-secondary); font-size: 0.95rem;">
+                    No conditions returned.
+                </div>`;
+            }
+
+            // 3. Warnings & Disclaimer
+            if (data.warning) {
+                warningBox.style.display = 'flex';
+                warningText.textContent = data.warning;
+            } else {
+                warningBox.style.display = 'none';
+            }
+
+            disclaimerText.textContent = data.disclaimer || "This is not a medical diagnosis. Please consult a qualified doctor.";
+
+            // 4. Matched / Unknown Lists
+            if (data.matched_symptoms && data.matched_symptoms.length > 0) {
+                matchedSymptomsList.innerHTML = data.matched_symptoms.map(sym => 
+                    `<span class="comp-badge matched">${sym.replace(/_/g, ' ')}</span>`
+                ).join('');
+            } else {
+                matchedSymptomsList.innerHTML = `<span style="font-size: 0.8rem; color: var(--text-secondary);">None</span>`;
+            }
+
+            if (data.unknown_symptoms && data.unknown_symptoms.length > 0) {
+                unknownSymptomsList.innerHTML = data.unknown_symptoms.map(sym => 
+                    `<span class="comp-badge unknown">${sym.replace(/_/g, ' ')}</span>`
+                ).join('');
+            } else {
+                unknownSymptomsList.innerHTML = `<span style="font-size: 0.8rem; color: var(--text-secondary);">None</span>`;
+            }
+        }
+
+        // Developer Tabs (JSON/cURL views) logic
+        tabReqBtn.addEventListener('click', () => switchTab('request'));
+        tabResBtn.addEventListener('click', () => switchTab('response'));
+        tabCurlBtn.addEventListener('click', () => switchTab('curl'));
+
+        function switchTab(tab) {
+            activeTab = tab;
+            tabReqBtn.classList.remove('active');
+            tabResBtn.classList.remove('active');
+            tabCurlBtn.classList.remove('active');
+
+            if (tab === 'request') {
+                tabReqBtn.classList.add('active');
+            } else if (tab === 'response') {
+                tabResBtn.classList.add('active');
+            } else if (tab === 'curl') {
+                tabCurlBtn.classList.add('active');
+            }
+
+            updateDeveloperInspector();
+        }
+
+        function updateDeveloperInspector() {
+            const symptomsList = Array.from(selectedSymptoms);
+            const reqObject = {
+                symptoms: symptomsList,
+                top_k: 3
+            };
+
+            const jsonReq = JSON.stringify(reqObject, null, 2);
+
+            if (activeTab === 'request') {
+                codeLangLabel.textContent = "JSON - POST /predict Request";
+                codeBytesLabel.textContent = `${new Blob([jsonReq]).size} bytes`;
+                codeBlockContent.textContent = jsonReq;
+            } else if (activeTab === 'response') {
+                codeLangLabel.textContent = "JSON - POST /predict Response";
+                if (lastResponseJson) {
+                    const jsonRes = JSON.stringify(lastResponseJson, null, 2);
+                    codeBytesLabel.textContent = `${new Blob([jsonRes]).size} bytes`;
+                    codeBlockContent.textContent = jsonRes;
+                } else {
+                    codeBytesLabel.textContent = "0 bytes";
+                    codeBlockContent.textContent = "No prediction run yet. Send a request to view response.";
+                }
+            } else if (activeTab === 'curl') {
+                codeLangLabel.textContent = "Bash - cURL Command";
+                const curlCmd = `curl -X POST http://127.0.0.1:5000/predict \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(reqObject)}'`;
+                codeBytesLabel.textContent = `${curlCmd.length} chars`;
+                codeBlockContent.textContent = curlCmd;
+            }
+        }
+    </script>
+</body>
+</html>

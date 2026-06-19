@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "mobile",
+    "slug": "mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "LHRSEHAT needs your location to find nearby hospitals and show accurate distances.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "LHRSEHAT needs your location to find nearby hospitals and show accurate distances."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.anonymous.mobile",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow LHRSEHAT to use your location to find nearby hospitals and show accurate distances.",
+          "locationWhenInUsePermission": "Allow LHRSEHAT to use your location to find nearby hospitals and show accurate distances."
+        }
+      ],
+      ["expo-image-picker", { "photosPermission": "LhrSehat needs gallery access to upload donation screenshots." }]
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "high_temperature": "fever",
+  "temperature": "fever",
+  "bukhar": "fever",
+  "feverish": "fever",
+  "khansi": "cough",
+  "caugh": "cough",
+  "sar_dard": "headache",
+  "head_pain": "headache",
+  "pait_dard": "abdominal_pain",
+  "stomach_pain": "abdominal_pain",
+  "loose_motion": "diarrhoea",
+  "loose_motions": "diarrhoea",
+  "motions": "diarrhoea",
+  "kamzori": "weakness",
+  "tiredness": "fatigue",
+  "saans_ka_masla": "breathlessness",
+  "breathing_problem": "breathlessness"
+}
