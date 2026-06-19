@@ -1,0 +1,9 @@
+{
+  "kaggle_dataset": "kaushil268/disease-prediction-using-machine-learning",
+  "train_path": "/content/disease_dataset/Training.csv",
+  "official_test_path": "/content/disease_dataset/Testing.csv",
+  "mode": "binary_columns",
+  "num_features": 131,
+  "num_classes": 41,
+  "warning": "For possible-condition guidance only. Not a medical diagnosis."
+}
